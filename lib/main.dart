@@ -1,126 +1,214 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-void main() => runApp(MyApp());
+void main() {
+  runApp(const MyApp());
+}
 
 class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
   @override
-z  Widget build(BuildContext context) {
+  Widget build(BuildContext context) {
     return MaterialApp(
+      title: 'Developers',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+        fontFamily: 'Inter',
+      ),
+      home: const DevelopersPage(),
       debugShowCheckedModeBanner: false,
-      home: BookingPage(),
     );
   }
 }
 
-class BookingPage extends StatefulWidget {
-  @override
-  _BookingPageState createState() => _BookingPageState();
+class Developer {
+  final String name;
+  final String role;
+  final String image;
+
+  Developer({required this.name, required this.role, required this.image});
 }
 
-class _BookingPageState extends State<BookingPage> {
-  int capacity = 1;
-  int price = 100;
-  List<String> people = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+class DevelopersPage extends StatefulWidget {
+  const DevelopersPage({super.key});
+
+  @override
+  State<DevelopersPage> createState() => _DevelopersPageState();
+}
+
+class _DevelopersPageState extends State<DevelopersPage> {
+  int _selectedIndex = 3;
+
+  final List<Developer> developers = [
+    Developer(name: 'Person 1', role: 'Lead Developer', image: 'assets/placeholder.png'),
+    Developer(name: 'Person 2', role: 'UI/UX Designer', image: 'assets/placeholder.png'),
+    Developer(name: 'Person 3', role: 'Backend Engineer', image: 'assets/placeholder.png'),
+    Developer(name: 'Person 4', role: 'Frontend Developer', image: 'assets/placeholder.png'),
+    Developer(name: 'Person 5', role: 'Mobile Developer', image: 'assets/placeholder.png'),
+  ];
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: Colors.grey[50],
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            children: [
-              Expanded(
-                flex: 2,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    Text('Destination: SAMPLE', style: _headerTextStyle()),
-                    Text('DATE: 01/01/20XX', style: _headerTextStyle()),
-                    Text('Time: 15:00 P.M', style: _headerTextStyle()),
-                  ],
-                ),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 40.0, bottom: 20.0, left: 16.0, right: 16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  const Text(
+                    'Developers',
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.black87),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Meet the Team',
+                    style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+                  ),
+                ],
               ),
-              Expanded(
-                flex: 1,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    _iconButton(Icons.add, () => setState(() => capacity++)),
-                    Text('$capacity (capacity)', style: _headerTextStyle()),
-                    _iconButton(Icons.remove, () => setState(() {
-                      if (capacity > 1) capacity--;
-                    })),
-                  ],
-                ),
+            ),
+            Expanded(
+              child: ListView.builder(
+                itemCount: developers.length,
+                itemBuilder: (context, index) {
+                  return DeveloperCard(developer: developers[index]);
+                },
               ),
-              Expanded(
-                flex: 1,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    _iconButton(Icons.add, () => setState(() => price += 50)),
-                    Text('₹$price (price)', style: _headerTextStyle()),
-                    _iconButton(Icons.remove, () => setState(() {
-                      if (price > 50) price -= 50;
-                    })),
-                  ],
-                ),
-              ),
-              Expanded(
-                flex: 5,
-                child: ListView(
-                  children: people.map((person) => _buildPersonRow(person)).toList(),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
-      bottomNavigationBar: BottomAppBar(
-        color: Colors.lightGreen,
-        child: SizedBox(height: 40),
+      bottomNavigationBar: BottomNavigationBar(
+        items: const <BottomNavigationBarItem>[
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home_outlined),
+            label: 'Home',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.group_outlined),
+            label: 'Groups',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person_outline),
+            label: 'Profile',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.code),
+            activeIcon: Icon(Icons.code),
+            label: 'Developers',
+          ),
+        ],
+        currentIndex: _selectedIndex,
+        selectedItemColor: Colors.black,
+        unselectedItemColor: Colors.grey[600],
+        onTap: _onItemTapped,
+        backgroundColor: Colors.white,
+        type: BottomNavigationBarType.fixed,
+        showUnselectedLabels: true,
+        elevation: 5.0,
       ),
     );
   }
+}
 
-  Widget _buildPersonRow(String name) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+class DeveloperCard extends StatelessWidget {
+  final Developer developer;
+
+  const DeveloperCard({super.key, required this.developer});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
+      padding: const EdgeInsets.all(20.0),
+      child: Column(
         children: [
-          Row(
-            children: [
-              CircleAvatar(child: Icon(Icons.person), backgroundColor: Colors.grey[700]),
-              SizedBox(width: 10),
-              Text(name, style: _textStyle()),
-            ],
+          CircleAvatar(
+            radius: 60,
+            backgroundColor: Colors.grey[200],
+            child: Icon(
+              Icons.person,
+              size: 80,
+              color: Colors.grey[400],
+            ),
           ),
-          IconButton(
-            icon: Icon(Icons.remove_circle, color: Colors.red),
-            onPressed: () => setState(() => people.remove(name)),
+          const SizedBox(height: 16),
+          Text(
+            developer.name,
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            developer.role,
+            style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SocialIcon(
+                icon: FontAwesomeIcons.linkedin,
+                label: 'LinkedIn',
+                onTap: () {},
+              ),
+              const SizedBox(width: 40),
+              SocialIcon(
+                icon: FontAwesomeIcons.instagram,
+                label: 'Instagram',
+                onTap: () {},
+              ),
+            ],
           ),
         ],
       ),
     );
   }
+}
 
-  TextStyle _textStyle() => TextStyle(color: Colors.white, fontSize: 16);
+class SocialIcon extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
 
-  TextStyle _headerTextStyle() => TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold);
+  const SocialIcon({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
-  Widget _iconButton(IconData icon, VoidCallback onPressed) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.lightGreen,
-        shape: BoxShape.circle,
-      ),
-      child: IconButton(
-        icon: Icon(icon, color: Colors.black),
-        onPressed: onPressed,
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.grey[200],
+              shape: BoxShape.circle,
+            ),
+            child: FaIcon(icon, color: Colors.grey[700], size: 24),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            label,
+            style: TextStyle(color: Colors.grey[700], fontSize: 12),
+          ),
+        ],
       ),
     );
   }
